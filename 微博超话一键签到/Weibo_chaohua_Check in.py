@@ -58,7 +58,7 @@ class WeiboSupertopicApp:
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
             "Connection": "keep-alive",
             "MWeibo-Pwa": "1",
-            "Referer": "https://m.weibo.cn/p/tabbar?containerid=100803_-_recentvisit&page_type=tabbar",
+            "Referer": "https://m.weibo.cn/p/index?containerid=100803_-_followsuper",
             "Sec-Fetch-Dest": "empty",
             "Sec-Fetch-Mode": "cors",
             "Sec-Fetch-Site": "same-origin",
@@ -244,6 +244,8 @@ class WeiboSupertopicApp:
                     if 'cookie_dict' in cookie_data:
                         self.cookies = cookie_data['cookie_dict']
                         self.session.cookies.update(self.cookies)
+                        self.headers["X-XSRF-TOKEN"] = self.cookies.get("XSRF-TOKEN", "")
+                        self.headers["X-Requested-With"] = "XMLHttpRequest"
                         self.log_message("已加载现有cookies")
                         self.login_status_label.config(text="登录状态: 已加载cookies", foreground="orange")
                         # 验证cookies是否有效
@@ -625,7 +627,7 @@ class WeiboSupertopicApp:
                                         self.root.after(0, lambda name=topic_name: self.log_message(f"✗ {name} - 签到失败"))
                                     
                                     # 添加延迟
-                                    time.sleep(1)
+                                    time.sleep(0.2)
                                 elif button_status == "已签到":
                                     action_result = "已签到"
                                 else:
@@ -674,7 +676,7 @@ class WeiboSupertopicApp:
         
         # 准备cookies
         if 'SUB' in self.cookies:
-            cookies = {"SUB": self.cookies['SUB']}
+            cookies = self.cookies
         else:
             self.root.after(0, lambda: self.log_message("未找到有效的SUB cookie"))
             return None
@@ -684,6 +686,7 @@ class WeiboSupertopicApp:
         
         params = {
             "containerid": "100803_-_followsuper",
+            "since_id": "{\"manage\":\"\",\"follow\":\"1022:1008081de9a5e2ea19a724e8917330088b5e16\",\"page\":1}"
         }
         
         try:
@@ -731,7 +734,7 @@ class WeiboSupertopicApp:
                 }
                 
                 page_count += 1
-                time.sleep(0.5)
+                time.sleep(0.2)
         
         except Exception as e:
             self.root.after(0, lambda: self.log_message(f"获取超话列表失败: {e}"))
@@ -763,7 +766,7 @@ class WeiboSupertopicApp:
                 
                 # 准备cookies
                 if 'SUB' in self.cookies:
-                    cookies = {"SUB": self.cookies['SUB']}
+                    cookies = self.cookies
                 else:
                     return False
                 

@@ -12,7 +12,7 @@ headers = {
     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
     "Connection": "keep-alive",
     "MWeibo-Pwa": "1",
-    "Referer": "https://m.weibo.cn/p/tabbar?containerid=100803_-_recentvisit&page_type=tabbar",
+    "Referer": "https://m.weibo.cn/p/index?containerid=100803_-_followsuper",
     "Sec-Fetch-Dest": "empty",
     "Sec-Fetch-Mode": "cors",
     "Sec-Fetch-Site": "same-origin",
@@ -21,9 +21,9 @@ headers = {
 
 with open('cookie/cookie.json', 'r') as f:
     cookies = json.load(f)
-cookies = {
-    "SUB": cookies['cookie_dict']['SUB'],
-}
+cookies = cookies['cookie_dict']
+headers["X-XSRF-TOKEN"] = cookies.get("XSRF-TOKEN", "")
+headers["X-Requested-With"] = "XMLHttpRequest"
 
 
 def get_supertopic_list():
@@ -37,6 +37,7 @@ def get_supertopic_list():
     # 初始参数（第一页）
     params = {
         "containerid": "100803_-_followsuper",
+        "since_id": "{\"manage\":\"\",\"follow\":\"1022:1008081de9a5e2ea19a724e8917330088b5e16\",\"page\":1}"
     }
     
     try:
